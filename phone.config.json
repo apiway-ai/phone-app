@@ -1,0 +1,21 @@
+{
+  "name": "My App",
+  "tagline": "Made for your phone",
+  "colors": { "background": "#ffffff", "ink": "#111111", "accent": "#111111" },
+  "tabs": [
+    { "key": "home", "label": "Home", "href": "/", "icon": "House" },
+    { "key": "learn", "label": "Learn", "href": "/learn", "icon": "BookOpen" },
+    { "key": "me", "label": "Me", "href": "/me", "icon": "User" }
+  ],
+  "store": {
+    "bundleId": "com.example.myapp",
+    "shortDescription": "One sentence, up to 80 characters.",
+    "fullDescription": "What the app does, who it is for and what is inside. 3 short paragraphs.",
+    "keywords": ["keyword one", "keyword two"],
+    "category": "Health & Fitness",
+    "ageRating": "4+",
+    "supportEmail": "",
+    "appleTeamId": "",
+    "androidSha256": ""
+  }
+}

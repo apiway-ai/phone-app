@@ -1,0 +1,45 @@
+# Cloud build without a Mac (Codemagic, free tier covers a small app). Push the app's folder to a Git repo, add it in Codemagic,
+# add the keys as secret variables (same names as in fastlane/Fastfile, plus BUNDLE_ID = phone.config.json store.bundleId) and press Start. First run: `node scripts/store-pack.mjs <address>`.
+workflows:
+  ios-release:
+    name: iPhone — build and send to App Store review
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      node: 22
+      groups: [store_keys]
+      ios_signing: { distribution_type: app_store, bundle_identifier: $BUNDLE_ID }
+    scripts:
+      - name: Wrapper project
+        script: |
+          cd native && npm ci || npm i
+          npx cap add ios
+          npx cap sync ios
+      - name: Build
+        script: |
+          xcode-project use-profiles
+          xcode-project build-ipa --workspace native/ios/App/App.xcworkspace --scheme App --archive-flags="-destination 'generic/platform=iOS'"
+      - name: Upload with the listing
+        script: IPA_PATH=$(ls build/ios/ipa/*.ipa | head -1) fastlane ios release
+    artifacts: [build/ios/ipa/*.ipa]
+  android-release:
+    name: Android — build and send to Google Play
+    instance_type: linux_x2
+    environment:
+      node: 22
+      java: 17
+      groups: [store_keys]
+      android_signing: [upload_key]
+    scripts:
+      - name: Wrapper project
+        script: |
+          cd native && npm ci || npm i
+          npx cap add android
+          npx cap sync android
+      - name: Build
+        # Signed with the upload key from Codemagic's Android code signing (keystore reference «upload_key»).
+        script: cd native/android && ./gradlew bundleRelease
+      - name: Upload with the listing
+        script: fastlane android release
+    artifacts: [native/android/app/build/outputs/bundle/release/*.aab]
